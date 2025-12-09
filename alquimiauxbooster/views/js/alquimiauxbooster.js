@@ -20,12 +20,48 @@
     const config = alquimiaUxBooster;
     const t = config.translations || {};
     
-    // Seletores comuns
+    // Verifica se estamos na página do produto (não no carrinho/dropdown)
+    const isProductPage = () => {
+        // Verifica se existe o container principal da página de produto
+        const productPageIndicators = [
+            '#product',
+            '.product-container',
+            '#main[itemtype*="Product"]',
+            'body.product-id-',
+            'body#product'
+        ];
+        
+        return productPageIndicators.some(selector => {
+            if (selector.startsWith('body.') || selector.startsWith('body#')) {
+                return document.body.className.includes('product-id-') || 
+                       document.body.id === 'product';
+            }
+            return document.querySelector(selector) !== null;
+        });
+    };
+
+    // Verifica se um elemento está dentro do dropdown do carrinho
+    const isInsideCartDropdown = (element) => {
+        if (!element) return false;
+        const cartSelectors = [
+            '.blockcart',
+            '.cart-preview',
+            '#blockcart-modal',
+            '.shopping-cart',
+            '.cart-dropdown',
+            '.pos-cart-content',
+            '.header-cart'
+        ];
+        return cartSelectors.some(selector => element.closest(selector) !== null);
+    };
+
+    // Seletores comuns - APENAS para página de produto
     const SELECTORS = {
-        addToCart: '[data-button-action="add-to-cart"], .add-to-cart, button.add-to-cart',
-        productActions: '.product-add-to-cart, .add-to-cart-or-refresh, .product-actions, .product-quantity',
-        priceContainer: '.product-prices, .product-price, .current-price',
-        productInfo: '.product-information, .product-details, .pb-center-column'
+        // Seletores específicos da página de produto (não do carrinho)
+        addToCart: '#product [data-button-action="add-to-cart"], .product-container [data-button-action="add-to-cart"], #main .add-to-cart',
+        productActions: '#product .product-add-to-cart, .product-container .add-to-cart-or-refresh, #main .product-actions, #product .product-quantity',
+        priceContainer: '#product .product-prices, .product-container .product-price, #main .current-price',
+        productInfo: '#product .product-information, .product-container .product-details, #main .pb-center-column'
     };
 
     // Utilitários
@@ -39,6 +75,79 @@
                 clearTimeout(timeout);
                 timeout = setTimeout(later, wait);
             };
+        },
+        // Gera número baseado em seed do produto (consistente por sessão)
+        seededRandom: (seed, min, max) => {
+            const sessionKey = 'alquimia_seed_' + seed;
+            let stored = sessionStorage.getItem(sessionKey);
+            if (!stored) {
+                stored = Math.floor(Math.random() * (max - min + 1)) + min;
+                sessionStorage.setItem(sessionKey, stored);
+            }
+            return parseInt(stored);
+        },
+        // Variação suave de número (para animações)
+        smoothVariation: (current, min, max, maxChange = 3) => {
+            const change = Math.floor(Math.random() * (maxChange * 2 + 1)) - maxChange;
+            return Math.max(min, Math.min(max, current + change));
+        },
+        // Anima mudança de número
+        animateNumber: (element, newValue, duration = 300) => {
+            if (!element) return;
+            const strong = element.querySelector('strong');
+            if (!strong) return;
+            
+            strong.style.transition = 'transform 0.2s, color 0.2s';
+            strong.style.transform = 'scale(1.2)';
+            strong.style.color = '#20c997';
+            
+            setTimeout(() => {
+                strong.textContent = newValue;
+                strong.style.transform = 'scale(1)';
+                strong.style.color = '';
+            }, 150);
+        }
+    };
+
+    // Estado global para prova social (persiste durante navegação)
+    const SocialState = {
+        viewers: null,
+        views24h: null,
+        buyersToday: null,
+        cartAdds: null,
+        salesMonth: null,
+        lastUpdate: Date.now(),
+        
+        init: function() {
+            const productId = config.productId || window.location.pathname;
+            const stored = sessionStorage.getItem('alquimia_social_' + productId);
+            if (stored) {
+                const data = JSON.parse(stored);
+                // Só usa dados se tiverem menos de 5 minutos
+                if (Date.now() - data.lastUpdate < 300000) {
+                    Object.assign(this, data);
+                    return;
+                }
+            }
+            // Gera valores iniciais
+            this.viewers = Utils.randomBetween(config.viewersMin, config.viewersMax);
+            this.views24h = Utils.randomBetween(config.views24hMin, config.views24hMax);
+            this.buyersToday = Utils.randomBetween(config.buyersTodayMin, config.buyersTodayMax);
+            this.cartAdds = Utils.randomBetween(config.cartAddsMin, config.cartAddsMax);
+            this.salesMonth = Utils.randomBetween(config.salesCountMin, config.salesCountMax);
+            this.save();
+        },
+        
+        save: function() {
+            const productId = config.productId || window.location.pathname;
+            this.lastUpdate = Date.now();
+            sessionStorage.setItem('alquimia_social_' + productId, JSON.stringify(this));
+        },
+        
+        update: function(key, min, max) {
+            this[key] = Utils.smoothVariation(this[key], min, max, 2);
+            this.save();
+            return this[key];
         }
     };
 
@@ -163,35 +272,91 @@
 
     /**
      * ============================================
-     * 2. FEEDBACK INSTANTÂNEO NO BOTÃO
+     * 1.5. POPUP DE CARREGAMENTO
+     * ============================================
+     */
+    function showLoadingPopup() {
+        // Remove popup existente se houver
+        const existing = document.getElementById('alquimia-loading-popup');
+        if (existing) existing.remove();
+
+        const spinnerColor = config.loadingSpinnerColor || config.primaryColor || '#2196f3';
+
+        const popup = document.createElement('div');
+        popup.id = 'alquimia-loading-popup';
+        popup.className = 'alquimia-loading-popup';
+        popup.innerHTML = `
+            <div class="alquimia-loading-content">
+                <div class="alquimia-loading-spinner" style="border-top-color: ${spinnerColor}"></div>
+                <p class="alquimia-loading-text">${config.loadingText || 'Processando...'}</p>
+            </div>
+        `;
+        document.body.appendChild(popup);
+        
+        // Anima entrada
+        requestAnimationFrame(() => {
+            popup.classList.add('alquimia-loading-show');
+        });
+        
+        return popup;
+    }
+
+    function hideLoadingPopup() {
+        const popup = document.getElementById('alquimia-loading-popup');
+        if (popup) {
+            popup.classList.remove('alquimia-loading-show');
+            setTimeout(() => popup.remove(), 300);
+        }
+    }
+
+    /**
+     * ============================================
+     * 2. FEEDBACK INSTANTÂNEO NO BOTÃO (OTIMIZADO)
      * ============================================
      */
     function initInstantFeedback() {
         if (!config.instantFeedback) return;
 
         const addToCartSelector = '[data-button-action="add-to-cart"], .add-to-cart, button.add-to-cart';
+        let isProcessing = false;
+        let originalButtonState = null;
         
+        // Handler otimizado para clique
         $(document).on('click', addToCartSelector, function(e) {
             const button = $(this);
             
-            // Evita clique duplo
-            if (button.hasClass('alquimia-processing')) {
-                e.preventDefault();
-                e.stopPropagation();
-                return false;
+            // Evita clique duplo com flag mais rápida
+            if (isProcessing || button.hasClass('alquimia-processing')) {
+                if (config.blockDoubleClick) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                }
             }
 
-            // Guarda texto original
-            const originalText = button.text().trim();
-            const originalHtml = button.html();
+            isProcessing = true;
             
-            // Estado: Adicionando
+            // MOSTRA POPUP DE CARREGAMENTO INSTANTÂNEO
+            if (config.loadingPopupEnabled !== false) {
+                showLoadingPopup();
+            }
+            
+            // Guarda estado original ANTES de modificar
+            originalButtonState = {
+                html: button.html(),
+                disabled: button.prop('disabled')
+            };
+            button.data('original-state', originalButtonState);
+            
+            // Estado: Adicionando (feedback IMEDIATO)
             button.addClass('alquimia-processing');
-            button.prop('disabled', true);
-            button.html('<span class="alquimia-spinner"></span> ' + config.translations.adding);
+            button.html('<span class="alquimia-spinner"></span> ' + (t.adding || 'Adicionando...'));
+            
+            // Não desabilita o botão para não bloquear o form
+            // Apenas previne visualmente
             button.css({
                 'pointer-events': 'none',
-                'opacity': '0.8'
+                'opacity': '0.85'
             });
         });
 
@@ -200,56 +365,68 @@
             prestashop.on('updateCart', function(event) {
                 const button = $('[data-button-action="add-to-cart"].alquimia-processing, .add-to-cart.alquimia-processing');
                 
-                if (button.length === 0) return;
+                if (button.length === 0) {
+                    isProcessing = false;
+                    return;
+                }
 
-                // Guarda o HTML original antes de mudar
-                const originalHtml = button.data('original-html') || button.html().replace(config.translations.adding, config.translations.addToCart).replace('<span class="alquimia-spinner"></span> ', '');
+                const savedState = button.data('original-state') || originalButtonState;
                 
-                // Estado: Adicionado com sucesso
-                button.html('<span class="alquimia-checkmark">✓</span> ' + config.translations.added);
+                // Estado: Adicionado com sucesso (IMEDIATO)
+                button.html('<span class="alquimia-checkmark">✓</span> ' + (t.added || 'Adicionado ✓'));
                 button.addClass('alquimia-success');
                 button.css({
                     'background-color': '#28a745',
-                    'border-color': '#28a745'
+                    'border-color': '#28a745',
+                    'opacity': '1'
                 });
 
+                // ESCONDE POPUP DE CARREGAMENTO
+                hideLoadingPopup();
+
                 // Volta ao estado original após o tempo configurado
+                const feedbackTime = config.feedbackDuration || 1500;
                 setTimeout(function() {
                     button.removeClass('alquimia-processing alquimia-success');
-                    button.prop('disabled', false);
-                    button.html(originalHtml);
+                    if (savedState) {
+                        button.html(savedState.html);
+                    }
                     button.css({
                         'pointer-events': '',
                         'opacity': '',
                         'background-color': '',
                         'border-color': ''
                     });
-                }, config.feedbackDuration);
+                    isProcessing = false;
+                }, feedbackTime);
             });
         }
 
         // Fallback: Se o evento do Prestashop não disparar em 5 segundos, restaura o botão
         $(document).on('click', addToCartSelector, function() {
             const button = $(this);
-            const originalHtml = button.html();
-            button.data('original-html', originalHtml);
             
             setTimeout(function() {
-                if (button.hasClass('alquimia-processing')) {
-                    button.removeClass('alquimia-processing alquimia-success');
-                    button.prop('disabled', false);
-                    button.html(button.data('original-html') || config.translations.addToCart);
+                if (button.hasClass('alquimia-processing') && !button.hasClass('alquimia-success')) {
+                    const savedState = button.data('original-state');
+                    button.removeClass('alquimia-processing');
+                    if (savedState) {
+                        button.html(savedState.html);
+                    }
                     button.css({
                         'pointer-events': '',
                         'opacity': '',
                         'background-color': '',
                         'border-color': ''
                     });
+                    isProcessing = false;
+                    // Esconde popup no fallback também
+                    hideLoadingPopup();
                 }
             }, 5000);
         });
 
-        console.log('Alquimia UX Booster: Feedback instantâneo ativado');
+        console.log('Alquimia UX Booster: Feedback instantâneo otimizado ativado');
     }
 
     /**
@@ -259,12 +436,12 @@
      */
     function initUrgencyTimer() {
         if (!config.timerEnabled) return;
+        if (!isProductPage()) return; // Só executa na página do produto
 
-        // Encontra o botão de adicionar ao carrinho
-        const addToCartButton = document.querySelector('[data-button-action="add-to-cart"], .add-to-cart, button.add-to-cart');
+        // Encontra o botão de adicionar ao carrinho NA PÁGINA DO PRODUTO
+        const addToCartButton = document.querySelector(SELECTORS.addToCart);
         
-        if (!addToCartButton) {
-            console.warn('Alquimia UX Booster: Botão de adicionar ao carrinho não encontrado');
+        if (!addToCartButton || isInsideCartDropdown(addToCartButton)) {
             return;
         }
 
@@ -329,10 +506,11 @@
      */
     function initViewersCounter() {
         if (!config.viewersEnabled) return;
+        if (!isProductPage()) return; // Só executa na página do produto
 
         // Encontra o local para inserir (após o timer ou após o botão)
         const timerElement = document.getElementById('alquimia-urgency-timer');
-        const addToCartButton = document.querySelector('[data-button-action="add-to-cart"], .add-to-cart, button.add-to-cart');
+        const addToCartButton = document.querySelector(SELECTORS.addToCart);
         
         const insertAfter = timerElement || 
                            (addToCartButton ? (addToCartButton.closest('.product-add-to-cart') || 
@@ -340,8 +518,7 @@
                                                addToCartButton.closest('.product-actions') ||
                                                addToCartButton.parentElement) : null);
 
-        if (!insertAfter) {
-            console.warn('Alquimia UX Booster: Local para contador de visualizações não encontrado');
+        if (!insertAfter || isInsideCartDropdown(insertAfter)) {
             return;
         }
 
@@ -380,13 +557,18 @@
 
     /**
      * ============================================
-     * 5. PROVA SOCIAL EXPANDIDA
+     * 5. PROVA SOCIAL EXPANDIDA (DINÂMICA)
      * ============================================
      */
     function initExpandedSocialProof() {
+        if (!isProductPage()) return; // Só executa na página do produto
+        
         const container = document.getElementById('alquimia-viewers-counter') || 
                          document.querySelector(SELECTORS.productActions);
-        if (!container) return;
+        if (!container || isInsideCartDropdown(container)) return;
+
+        // Inicializa estado
+        SocialState.init();
 
         // Container principal de prova social
         let socialProofContainer = document.getElementById('alquimia-social-proof');
@@ -397,32 +579,52 @@
             container.insertAdjacentElement('afterend', socialProofContainer);
         }
 
-        // Visualizações 24h
+        // Visualizações 24h (atualiza a cada 60s)
         if (config.views24hEnabled) {
-            const views24h = Utils.randomBetween(config.views24hMin, config.views24hMax);
             const views24hEl = document.createElement('div');
             views24hEl.className = 'alquimia-stat alquimia-views-24h';
-            views24hEl.innerHTML = `<span class="alquimia-stat-icon">📊</span> <strong>${views24h}</strong> ${t.views24h || 'visualizações nas últimas 24h'}`;
+            views24hEl.id = 'alquimia-views-24h';
+            views24hEl.innerHTML = `<span class="alquimia-stat-icon">📊</span> <strong>${SocialState.views24h}</strong> ${t.views24h || 'visualizações nas últimas 24h'}`;
             socialProofContainer.appendChild(views24hEl);
+            
+            // Atualiza dinamicamente
+            setInterval(() => {
+                const newValue = SocialState.update('views24h', config.views24hMin, config.views24hMax);
+                Utils.animateNumber(views24hEl, newValue);
+            }, 60000); // A cada 1 minuto
         }
 
-        // Compradores hoje
+        // Compradores hoje (atualiza a cada 90s)
         if (config.buyersTodayEnabled) {
-            const buyers = Utils.randomBetween(config.buyersTodayMin, config.buyersTodayMax);
             const buyersEl = document.createElement('div');
             buyersEl.className = 'alquimia-stat alquimia-buyers-today';
-            buyersEl.innerHTML = `<span class="alquimia-stat-icon">🛒</span> <strong>${buyers}</strong> ${t.buyersToday || 'pessoas compraram hoje'}`;
+            buyersEl.id = 'alquimia-buyers-today';
+            buyersEl.innerHTML = `<span class="alquimia-stat-icon">🛒</span> <strong>${SocialState.buyersToday}</strong> ${t.buyersToday || 'pessoas compraram hoje'}`;
             socialProofContainer.appendChild(buyersEl);
+            
+            // Atualiza dinamicamente
+            setInterval(() => {
+                const newValue = SocialState.update('buyersToday', config.buyersTodayMin, config.buyersTodayMax);
+                Utils.animateNumber(buyersEl, newValue);
+            }, 90000); // A cada 1.5 minutos
         }
 
-        // Adições ao carrinho
+        // Adições ao carrinho (atualiza a cada 45s)
         if (config.cartAddsEnabled) {
-            const cartAdds = Utils.randomBetween(config.cartAddsMin, config.cartAddsMax);
             const cartAddsEl = document.createElement('div');
             cartAddsEl.className = 'alquimia-stat alquimia-cart-adds';
-            cartAddsEl.innerHTML = `<span class="alquimia-stat-icon">🔥</span> <strong>${cartAdds}</strong> ${t.cartAdds || 'pessoas adicionaram ao carrinho'}`;
+            cartAddsEl.id = 'alquimia-cart-adds';
+            cartAddsEl.innerHTML = `<span class="alquimia-stat-icon">🔥</span> <strong>${SocialState.cartAdds}</strong> ${t.cartAdds || 'pessoas adicionaram ao carrinho'}`;
             socialProofContainer.appendChild(cartAddsEl);
+            
+            // Atualiza dinamicamente
+            setInterval(() => {
+                const newValue = SocialState.update('cartAdds', config.cartAddsMin, config.cartAddsMax);
+                Utils.animateNumber(cartAddsEl, newValue);
+            }, 45000); // A cada 45 segundos
         }
+        
+        console.log('Alquimia UX Booster: Prova social dinâmica ativada');
     }
 
     /**
@@ -490,12 +692,94 @@
 
     /**
      * ============================================
+     * 6.5. NOTIFICAÇÕES DE COMPRA EM TEMPO REAL
+     * ============================================
+     */
+    function initPurchaseNotifications() {
+        if (!config.purchaseNotifEnabled) return;
+
+        const names = (config.fakeReviewsNames || '').split(',').map(n => n.trim()).filter(n => n);
+        const cities = (config.fakeReviewsCities || '').split(',').map(c => c.trim()).filter(c => c);
+        
+        if (names.length === 0 || cities.length === 0) return;
+
+        // Tipos de notificação para variar
+        const notifTypes = [
+            { icon: '🛒', action: 'acabou de comprar' },
+            { icon: '📦', action: 'fez um pedido' },
+            { icon: '✅', action: 'comprou este produto' },
+            { icon: '🎉', action: 'garantiu o seu' }
+        ];
+
+        function showPurchaseNotification() {
+            const name = names[Utils.randomBetween(0, names.length - 1)];
+            const city = cities[Utils.randomBetween(0, cities.length - 1)];
+            const minutes = Utils.randomBetween(1, 15);
+            const notifType = notifTypes[Utils.randomBetween(0, notifTypes.length - 1)];
+
+            // Remove notificação anterior se existir
+            const existing = document.querySelector('.alquimia-purchase-notification');
+            if (existing) {
+                existing.classList.remove('alquimia-notification-show');
+                setTimeout(() => existing.remove(), 300);
+            }
+
+            const notification = document.createElement('div');
+            notification.className = 'alquimia-purchase-notification alquimia-notification';
+            notification.innerHTML = `
+                <div class="alquimia-notification-content">
+                    <span class="alquimia-notification-icon">${notifType.icon}</span>
+                    <span class="alquimia-notification-text">
+                        <strong>${name}</strong> de ${city}<br>
+                        <small>${notifType.action} há ${minutes} min</small>
+                    </span>
+                </div>
+                <button class="alquimia-notification-close">&times;</button>
+            `;
+
+            document.body.appendChild(notification);
+
+            // Anima entrada com pequeno delay
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    notification.classList.add('alquimia-notification-show');
+                });
+            });
+
+            // Fecha ao clicar
+            notification.querySelector('.alquimia-notification-close').addEventListener('click', () => {
+                notification.classList.remove('alquimia-notification-show');
+                setTimeout(() => notification.remove(), 300);
+            });
+
+            // Auto-fecha após 4 segundos
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.classList.remove('alquimia-notification-show');
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 4000);
+        }
+
+        // Primeira notificação após 12 segundos (após a de avaliação)
+        setTimeout(showPurchaseNotification, 12000);
+        
+        // Notificações periódicas (alternando com avaliações)
+        setInterval(showPurchaseNotification, (config.purchaseNotifInterval || 60) * 1000);
+        
+        console.log('Alquimia UX Booster: Notificações de compra ativadas');
+    }
+
+    /**
+     * ============================================
      * 7. URGÊNCIA EXPANDIDA
      * ============================================
      */
     function initExpandedUrgency() {
+        if (!isProductPage()) return; // Só executa na página do produto
+        
         const actionsContainer = document.querySelector(SELECTORS.productActions);
-        if (!actionsContainer) return;
+        if (!actionsContainer || isInsideCartDropdown(actionsContainer)) return;
 
         // Alerta de estoque baixo
         if (config.stockLowEnabled && config.productStock > 0 && config.productStock <= config.stockLowThreshold) {
@@ -528,15 +812,46 @@
             }
         }
 
-        // Badge Mais Vendido
-        if (config.bestsellerBadge) {
-            const badge = document.createElement('span');
-            badge.className = 'alquimia-badge alquimia-badge-bestseller';
-            badge.innerHTML = `🏆 ${t.bestseller || 'Mais Vendido'}`;
+        // Container de Badges (para organizar lado a lado no desktop)
+        const priceContainer = document.querySelector(SELECTORS.priceContainer);
+        if (priceContainer) {
+            let badgesContainer = document.querySelector('.alquimia-badges-container');
+            if (!badgesContainer) {
+                badgesContainer = document.createElement('div');
+                badgesContainer.className = 'alquimia-badges-container';
+                priceContainer.insertAdjacentElement('beforebegin', badgesContainer);
+            }
             
-            const priceContainer = document.querySelector(SELECTORS.priceContainer);
-            if (priceContainer) {
-                priceContainer.insertAdjacentElement('beforebegin', badge);
+            // Badge Mais Vendido
+            if (config.bestsellerBadge) {
+                const badge = document.createElement('span');
+                badge.className = 'alquimia-badge alquimia-badge-bestseller';
+                badge.innerHTML = `🏆 ${t.bestseller || 'Mais Vendido'}`;
+                badgesContainer.appendChild(badge);
+            }
+            
+            // Badge Melhor Custo-Benefício (movido para cá)
+            if (config.bestValueBadge) {
+                const badge = document.createElement('span');
+                badge.className = 'alquimia-badge alquimia-badge-value';
+                badge.innerHTML = `💎 ${t.bestValue || 'Melhor Custo-Benefício'}`;
+                badgesContainer.appendChild(badge);
+            }
+            
+            // Badge Entrega Estimada
+            if (config.deliveryBadgeEnabled) {
+                const badge = document.createElement('span');
+                badge.className = 'alquimia-badge alquimia-badge-delivery';
+                badge.innerHTML = `🚚 ${config.deliveryText || 'Entrega Estimada: 2 a 4 dias úteis'}`;
+                badgesContainer.appendChild(badge);
+            }
+            
+            // Badge Local de Envio
+            if (config.shippingFromEnabled) {
+                const badge = document.createElement('span');
+                badge.className = 'alquimia-badge alquimia-badge-shipping';
+                badge.innerHTML = `📦 ${config.shippingFromText || 'Enviamos de São Paulo - SP'}`;
+                badgesContainer.appendChild(badge);
             }
         }
     }
@@ -547,8 +862,10 @@
      * ============================================
      */
     function initIncentives() {
+        if (!isProductPage()) return; // Só executa na página do produto
+        
         const actionsContainer = document.querySelector(SELECTORS.productActions);
-        if (!actionsContainer) return;
+        if (!actionsContainer || isInsideCartDropdown(actionsContainer)) return;
 
         // Desconto por tempo limitado
         if (config.discountTimerEnabled) {
@@ -582,13 +899,15 @@
             actionsContainer.insertAdjacentElement('afterend', discountContainer);
         }
 
-        // Cupom automático
+        // Cupom automático com porcentagem configurável
         if (config.couponDisplayEnabled && config.couponCode) {
             const couponContainer = document.createElement('div');
             couponContainer.className = 'alquimia-coupon';
             
-            const couponText = (config.couponText || '🏷️ Use o cupom {code} e ganhe desconto!')
-                .replace('{code}', `<code class="alquimia-coupon-code">${config.couponCode}</code>`);
+            const couponPercent = config.couponPercent || 10;
+            const couponText = (config.couponText || '🏷️ Use o cupom {code} e ganhe {percent}% de desconto!')
+                .replace('{code}', `<code class="alquimia-coupon-code">${config.couponCode}</code>`)
+                .replace('{percent}', couponPercent);
             
             couponContainer.innerHTML = `
                 <span class="alquimia-coupon-text">${couponText}</span>
@@ -625,8 +944,10 @@
      */
     function initTrustBar() {
         if (!config.trustBarEnabled) return;
+        if (!isProductPage()) return; // Só executa na página do produto
 
         const actionsContainer = document.querySelector(SELECTORS.productActions);
+        if (isInsideCartDropdown(actionsContainer)) return;
         if (!actionsContainer) return;
 
         const trustBar = document.createElement('div');
@@ -672,8 +993,28 @@
      * ============================================
      */
     function initPerceivedValue() {
+        if (!isProductPage()) return; // Só executa na página do produto
+        
         const priceContainer = document.querySelector(SELECTORS.priceContainer);
-        if (!priceContainer) return;
+        if (!priceContainer || isInsideCartDropdown(priceContainer)) return;
+
+        // Preço Âncora (+60% do preço atual, riscado acima do preço)
+        if (config.anchorPriceEnabled && config.productPrice > 0) {
+            // Calcula preço âncora: preço atual + 60%
+            const anchorMultiplier = config.anchorPricePercent ? (1 + config.anchorPricePercent / 100) : 1.6;
+            const anchorPrice = config.productPrice * anchorMultiplier;
+            
+            // Cria elemento do preço âncora
+            const anchorEl = document.createElement('div');
+            anchorEl.className = 'alquimia-anchor-price';
+            anchorEl.innerHTML = `
+                <span class="alquimia-anchor-label">${t.anchorLabel || 'De:'}</span>
+                <span class="alquimia-anchor-value">${Utils.formatCurrency(anchorPrice)}</span>
+            `;
+            
+            // Insere ANTES do container de preço (acima do preço atual)
+            priceContainer.insertAdjacentElement('beforebegin', anchorEl);
+        }
 
         // Economia
         if (config.showSavings && config.productPriceOld > config.productPrice) {
@@ -705,14 +1046,8 @@
                 priceContainer.insertAdjacentElement('afterend', costPerUseEl);
             }
         }
-
-        // Badge Melhor Custo-Benefício
-        if (config.bestValueBadge) {
-            const badge = document.createElement('span');
-            badge.className = 'alquimia-badge alquimia-badge-value';
-            badge.innerHTML = `💎 ${t.bestValue || 'Melhor Custo-Benefício'}`;
-            priceContainer.insertAdjacentElement('beforebegin', badge);
-        }
+        
+        // Badge Melhor Custo-Benefício agora é inserido no container de badges (initExpandedUrgency)
     }
 
     /**
@@ -722,6 +1057,7 @@
      */
     function initStickyCart() {
         if (!config.stickyCart) return;
+        if (!isProductPage()) return; // Só executa na página do produto
 
         const addToCartBtn = document.querySelector(SELECTORS.addToCart);
         if (!addToCartBtn) return;
@@ -774,16 +1110,35 @@
      */
     function initBuyNowButton() {
         if (!config.buyNowBtn) return;
+        if (!isProductPage()) return; // Só executa na página do produto
 
         const addToCartBtn = document.querySelector(SELECTORS.addToCart);
-        if (!addToCartBtn) return;
+        if (!addToCartBtn || isInsideCartDropdown(addToCartBtn)) return;
 
         const buyNowBtn = document.createElement('button');
         buyNowBtn.className = 'alquimia-buy-now-btn';
         buyNowBtn.type = 'button';
-        buyNowBtn.innerHTML = `🚀 ${t.buyNow || 'Comprar Agora'}`;
+        buyNowBtn.innerHTML = `${t.buyNow || 'Comprar Agora'}`;
+        
+        // Aplica cores personalizadas se configuradas
+        if (config.buyNowBgColor) {
+            buyNowBtn.style.background = config.buyNowBgColor;
+        }
+        if (config.buyNowTextColor) {
+            buyNowBtn.style.color = config.buyNowTextColor;
+        }
         
         buyNowBtn.addEventListener('click', () => {
+            // Mostra popup de carregamento IMEDIATAMENTE
+            if (config.loadingPopupEnabled !== false) {
+                showLoadingPopup();
+            }
+            
+            // Feedback visual no botão
+            buyNowBtn.innerHTML = '<span class="alquimia-spinner"></span> Processando...';
+            buyNowBtn.style.pointerEvents = 'none';
+            buyNowBtn.style.opacity = '0.85';
+            
             // Adiciona ao carrinho e redireciona
             addToCartBtn.click();
             
@@ -795,11 +1150,28 @@
             } else {
                 setTimeout(() => {
                     window.location.href = config.checkoutUrl || '/pedido';
-                }, 1000);
+                }, 1500);
             }
         });
 
-        addToCartBtn.insertAdjacentElement('afterend', buyNowBtn);
+        // No mobile, insere ANTES do botão Adicionar
+        // No desktop, insere DEPOIS
+        const isMobile = window.innerWidth <= 768;
+        
+        if (isMobile) {
+            // Cria container flex para controlar ordem no mobile
+            const btnContainer = addToCartBtn.parentElement;
+            if (btnContainer) {
+                // Adiciona classe para flexbox
+                btnContainer.classList.add('alquimia-btn-container');
+                // Insere antes do botão Adicionar
+                addToCartBtn.insertAdjacentElement('beforebegin', buyNowBtn);
+            } else {
+                addToCartBtn.insertAdjacentElement('beforebegin', buyNowBtn);
+            }
+        } else {
+            addToCartBtn.insertAdjacentElement('afterend', buyNowBtn);
+        }
     }
 
     /**
@@ -809,6 +1181,7 @@
      */
     function initWhatsAppButton() {
         if (!config.whatsappEnabled || !config.whatsappNumber) return;
+        if (!isProductPage()) return; // Só executa na página do produto
 
         const message = (config.whatsappMessage || 'Olá! Tenho interesse no produto: {product}')
             .replace('{product}', config.productName || '');
@@ -839,6 +1212,7 @@
      */
     function initScrollToBuy() {
         if (!config.scrollToBuy) return;
+        if (!isProductPage()) return; // Só executa na página do produto
 
         const addToCartBtn = document.querySelector(SELECTORS.addToCart);
         if (!addToCartBtn) return;
@@ -945,42 +1319,51 @@
     }
 
     function initAll() {
-        // Pequeno delay para garantir que outros scripts carregaram
-        setTimeout(function() {
-            // Carrinho & Popup
+        // Usa requestIdleCallback para não bloquear a thread principal
+        const initFunctions = function() {
+            // Carrinho & Popup (prioridade alta - afeta UX imediato)
             initBlockPopup();
             initInstantFeedback();
             initButtonAnimation();
-            initMiniCart();
             
-            // Botões extras
-            initStickyCart();
-            initBuyNowButton();
-            initScrollToBuy();
-            
-            // Urgência
+            // Urgência (prioridade alta - visível imediatamente)
             initUrgencyTimer();
             initExpandedUrgency();
             
-            // Prova Social
+            // Prova Social (prioridade média)
             initViewersCounter();
             initExpandedSocialProof();
-            initFakeReviews();
             
-            // Incentivos
+            // Incentivos e Confiança
             initIncentives();
-            
-            // Confiança
             initTrustBar();
-            
-            // Valor Percebido
             initPerceivedValue();
+            
+            // Botões extras (prioridade baixa - aparecem com scroll)
+            initStickyCart();
+            initBuyNowButton();
+            initScrollToBuy();
+            initMiniCart();
+            
+            // Notificações (delay maior - não urgente)
+            setTimeout(() => {
+                initFakeReviews();
+                initPurchaseNotifications();
+            }, 3000);
             
             // Extras
             initWhatsAppButton();
             
-            console.log('Alquimia UX Booster v2.0: Módulo inicializado com sucesso');
-        }, 100);
+            console.log('Alquimia UX Booster v2.1: Módulo inicializado com sucesso');
+        };
+
+        // Pequeno delay para garantir que outros scripts carregaram
+        // Usa requestIdleCallback se disponível para melhor performance
+        if ('requestIdleCallback' in window) {
+            requestIdleCallback(() => initFunctions(), { timeout: 500 });
+        } else {
+            setTimeout(initFunctions, 100);
+        }
     }
 
     // Inicia o módulo

@@ -31,6 +31,62 @@
     }
 }
 
+/* ============================================
+   POPUP DE CARREGAMENTO
+   ============================================ */
+
+.alquimia-loading-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.alquimia-loading-popup.alquimia-loading-show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.alquimia-loading-content {
+    background: #fff;
+    padding: 30px 50px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    animation: alquimia-loading-bounce 0.3s ease;
+}
+
+@keyframes alquimia-loading-bounce {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.alquimia-loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid #e0e0e0;
+    border-top-color: var(--alquimia-primary-color, #2196f3);
+    border-radius: 50%;
+    animation: alquimia-spin 0.8s linear infinite;
+    margin: 0 auto 15px;
+}
+
+.alquimia-loading-text {
+    margin: 0;
+    font-size: 16px;
+    color: #333;
+    font-weight: 500;
+}
+
 /* Estado de processamento */
 .alquimia-processing {
     position: relative;
@@ -411,6 +467,46 @@ body.modal-open #blockcart-modal ~ .modal-backdrop {
     color: #333;
 }
 
+/* Notificação de Avaliação */
+.alquimia-review-notification {
+    border-left-color: #ffc107;
+}
+
+/* Notificação de Compra */
+.alquimia-purchase-notification {
+    border-left-color: #28a745;
+    background: linear-gradient(135deg, #fff 0%, #f0fff4 100%);
+}
+
+.alquimia-purchase-notification .alquimia-notification-icon {
+    font-size: 22px;
+}
+
+.alquimia-purchase-notification .alquimia-notification-text small {
+    color: #28a745;
+    font-weight: 600;
+}
+
+/* Animação de entrada mais suave */
+.alquimia-notification {
+    animation: alquimia-slide-in 0.3s ease forwards;
+}
+
+@keyframes alquimia-slide-in {
+    from {
+        opacity: 0;
+        transform: translateX(-120%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.alquimia-notification:not(.alquimia-notification-show) {
+    animation: none;
+}
+
 /* ============================================
    URGÊNCIA EXPANDIDA
    ============================================ */
@@ -454,14 +550,24 @@ body.modal-open #blockcart-modal ~ .modal-backdrop {
    BADGES
    ============================================ */
 
+/* Container de badges - lado a lado no desktop */
+.alquimia-badges-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+}
+
 .alquimia-badge {
-    display: inline-block;
-    padding: 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
     border-radius: 4px;
     font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
-    margin-bottom: 8px;
+    white-space: nowrap;
 }
 
 .alquimia-badge-bestseller {
@@ -471,6 +577,16 @@ body.modal-open #blockcart-modal ~ .modal-backdrop {
 
 .alquimia-badge-value {
     background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
+    color: #fff;
+}
+
+.alquimia-badge-delivery {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+    color: #fff;
+}
+
+.alquimia-badge-shipping {
+    background: linear-gradient(135deg, #607d8b 0%, #455a64 100%);
     color: #fff;
 }
 
@@ -579,6 +695,29 @@ body.modal-open #blockcart-modal ~ .modal-backdrop {
    VALOR PERCEBIDO
    ============================================ */
 
+/* Preço Âncora (riscado acima do preço atual) */
+.alquimia-anchor-price {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 14px;
+}
+
+.alquimia-anchor-label {
+    color: #999;
+    font-weight: 400;
+}
+
+.alquimia-anchor-value {
+    color: #999;
+    font-size: 18px;
+    font-weight: 500;
+    text-decoration: line-through;
+    text-decoration-color: #e74c3c;
+    text-decoration-thickness: 2px;
+}
+
 .alquimia-savings {
     background: #e8f5e9;
     color: #2e7d32;
@@ -680,6 +819,14 @@ body.modal-open #blockcart-modal ~ .modal-backdrop {
    BOTÃO COMPRAR AGORA
    ============================================ */
 
+/* Container para organizar botões no mobile */
+.alquimia-btn-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
 .alquimia-buy-now-btn {
     background: linear-gradient(135deg, #ff5722 0%, #e64a19 100%);
     color: #fff;
@@ -691,6 +838,8 @@ body.modal-open #blockcart-modal ~ .modal-backdrop {
     cursor: pointer;
     margin-left: 10px;
     transition: transform 0.2s, box-shadow 0.2s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .alquimia-buy-now-btn:hover {
@@ -930,10 +1079,29 @@ body.modal-open #blockcart-modal ~ .modal-backdrop {
         width: 100%;
     }
 
-    .alquimia-buy-now-btn {
-        margin-left: 0;
-        margin-top: 10px;
+    /* Container flex no mobile */
+    .alquimia-btn-container {
+        flex-direction: column;
         width: 100%;
+    }
+
+    .alquimia-buy-now-btn {
+        /* Posiciona ACIMA do botão Adicionar no mobile */
+        display: block;
+        margin-left: 0;
+        margin-right: 0;
+        margin-bottom: 10px;
+        width: 100%;
+        /* Mesmo estilo do botão padrão do Prestashop/Grano */
+        padding: 14px 20px;
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        text-align: center;
+        box-sizing: border-box;
+        /* Herda altura do botão Adicionar */
+        min-height: 48px;
+        line-height: 1.4;
     }
 
     .alquimia-whatsapp-btn {
@@ -979,9 +1147,17 @@ body.modal-open #blockcart-modal ~ .modal-backdrop {
         padding: 6px 10px;
     }
 
+    /* Badges em coluna no mobile */
+    .alquimia-badges-container {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
     .alquimia-badge {
         font-size: 10px;
-        padding: 3px 8px;
+        padding: 4px 10px;
+        width: auto;
     }
 
     .alquimia-savings,

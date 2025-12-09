@@ -32,6 +32,15 @@ class AlquimiaUxBooster extends Module
         'ALQUIMIA_BUY_NOW_BTN',
         'ALQUIMIA_DUPLICATE_BTN',
         'ALQUIMIA_SCROLL_TO_BUY',
+        // Popup de Carregamento
+        'ALQUIMIA_LOADING_POPUP_ENABLED',
+        'ALQUIMIA_LOADING_TEXT',
+        'ALQUIMIA_LOADING_BG_COLOR',
+        'ALQUIMIA_LOADING_SPINNER_COLOR',
+        // Personalização Visual
+        'ALQUIMIA_PRIMARY_COLOR',
+        'ALQUIMIA_BUY_NOW_BG_COLOR',
+        'ALQUIMIA_BUY_NOW_TEXT_COLOR',
         // Urgência
         'ALQUIMIA_TIMER_ENABLED',
         'ALQUIMIA_TIMER_MINUTES',
@@ -68,6 +77,9 @@ class AlquimiaUxBooster extends Module
         'ALQUIMIA_FAKE_REVIEWS_NAMES',
         'ALQUIMIA_FAKE_REVIEWS_CITIES',
         'ALQUIMIA_FAKE_REVIEWS_INTERVAL',
+        // Notificações de Compra
+        'ALQUIMIA_PURCHASE_NOTIF_ENABLED',
+        'ALQUIMIA_PURCHASE_NOTIF_INTERVAL',
         // Incentivos
         'ALQUIMIA_DISCOUNT_TIMER_ENABLED',
         'ALQUIMIA_DISCOUNT_PERCENT',
@@ -75,6 +87,7 @@ class AlquimiaUxBooster extends Module
         'ALQUIMIA_DISCOUNT_TEXT',
         'ALQUIMIA_COUPON_DISPLAY_ENABLED',
         'ALQUIMIA_COUPON_CODE',
+        'ALQUIMIA_COUPON_PERCENT',
         'ALQUIMIA_COUPON_TEXT',
         // Confiança
         'ALQUIMIA_TRUST_BAR_ENABLED',
@@ -86,11 +99,17 @@ class AlquimiaUxBooster extends Module
         'ALQUIMIA_COMPANY_ENABLED',
         // Valor Percebido
         'ALQUIMIA_ANCHOR_PRICE_ENABLED',
+        'ALQUIMIA_ANCHOR_PRICE_PERCENT',
         'ALQUIMIA_SHOW_SAVINGS',
         'ALQUIMIA_COST_PER_USE_ENABLED',
         'ALQUIMIA_COST_PER_USE_UNIT',
         'ALQUIMIA_COST_PER_USE_AMOUNT',
         'ALQUIMIA_BEST_VALUE_BADGE',
+        // Selos de Entrega
+        'ALQUIMIA_DELIVERY_BADGE_ENABLED',
+        'ALQUIMIA_DELIVERY_TEXT',
+        'ALQUIMIA_SHIPPING_FROM_ENABLED',
+        'ALQUIMIA_SHIPPING_FROM_TEXT',
         // WhatsApp
         'ALQUIMIA_WHATSAPP_ENABLED',
         'ALQUIMIA_WHATSAPP_NUMBER',
@@ -103,7 +122,7 @@ class AlquimiaUxBooster extends Module
     {
         $this->name = 'alquimiauxbooster';
         $this->tab = 'front_office_features';
-        $this->version = '2.0.0';
+        $this->version = '2.1.0';
         $this->author = 'Alquimia Dev';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = [
@@ -152,6 +171,15 @@ class AlquimiaUxBooster extends Module
             'ALQUIMIA_BUY_NOW_BTN' => 0,
             'ALQUIMIA_DUPLICATE_BTN' => 0,
             'ALQUIMIA_SCROLL_TO_BUY' => 0,
+            // Popup de Carregamento
+            'ALQUIMIA_LOADING_POPUP_ENABLED' => 1,
+            'ALQUIMIA_LOADING_TEXT' => 'Processando...',
+            'ALQUIMIA_LOADING_BG_COLOR' => '#ffffff',
+            'ALQUIMIA_LOADING_SPINNER_COLOR' => '#2196f3',
+            // Personalização Visual
+            'ALQUIMIA_PRIMARY_COLOR' => '#2196f3',
+            'ALQUIMIA_BUY_NOW_BG_COLOR' => '#ff5722',
+            'ALQUIMIA_BUY_NOW_TEXT_COLOR' => '#ffffff',
             // Urgência
             'ALQUIMIA_TIMER_ENABLED' => 1,
             'ALQUIMIA_TIMER_MINUTES' => 5,
@@ -188,6 +216,9 @@ class AlquimiaUxBooster extends Module
             'ALQUIMIA_FAKE_REVIEWS_NAMES' => 'João,Maria,Pedro,Ana,Carlos,Fernanda,Lucas,Julia,Rafael,Camila',
             'ALQUIMIA_FAKE_REVIEWS_CITIES' => 'São Paulo,Rio de Janeiro,Belo Horizonte,Curitiba,Porto Alegre,Salvador,Brasília,Fortaleza',
             'ALQUIMIA_FAKE_REVIEWS_INTERVAL' => 45,
+            // Notificações de Compra
+            'ALQUIMIA_PURCHASE_NOTIF_ENABLED' => 1,
+            'ALQUIMIA_PURCHASE_NOTIF_INTERVAL' => 60,
             // Incentivos
             'ALQUIMIA_DISCOUNT_TIMER_ENABLED' => 0,
             'ALQUIMIA_DISCOUNT_PERCENT' => 7,
@@ -195,7 +226,8 @@ class AlquimiaUxBooster extends Module
             'ALQUIMIA_DISCOUNT_TEXT' => '🎁 Ganhe {percent}% OFF se comprar nos próximos {time}!',
             'ALQUIMIA_COUPON_DISPLAY_ENABLED' => 0,
             'ALQUIMIA_COUPON_CODE' => '',
-            'ALQUIMIA_COUPON_TEXT' => '🏷️ Use o cupom {code} e ganhe desconto!',
+            'ALQUIMIA_COUPON_PERCENT' => 10,
+            'ALQUIMIA_COUPON_TEXT' => '🏷️ Use o cupom {code} e ganhe {percent}% de desconto!',
             // Confiança
             'ALQUIMIA_TRUST_BAR_ENABLED' => 1,
             'ALQUIMIA_TRUST_GUARANTEE' => 1,
@@ -206,11 +238,17 @@ class AlquimiaUxBooster extends Module
             'ALQUIMIA_COMPANY_ENABLED' => 1,
             // Valor Percebido
             'ALQUIMIA_ANCHOR_PRICE_ENABLED' => 0,
+            'ALQUIMIA_ANCHOR_PRICE_PERCENT' => 60,
             'ALQUIMIA_SHOW_SAVINGS' => 1,
             'ALQUIMIA_COST_PER_USE_ENABLED' => 0,
             'ALQUIMIA_COST_PER_USE_UNIT' => 'lavagem',
             'ALQUIMIA_COST_PER_USE_AMOUNT' => 100,
             'ALQUIMIA_BEST_VALUE_BADGE' => 0,
+            // Selos de Entrega
+            'ALQUIMIA_DELIVERY_BADGE_ENABLED' => 1,
+            'ALQUIMIA_DELIVERY_TEXT' => 'Entrega Estimada: 2 a 4 dias úteis',
+            'ALQUIMIA_SHIPPING_FROM_ENABLED' => 1,
+            'ALQUIMIA_SHIPPING_FROM_TEXT' => 'Enviamos de São Paulo - SP',
             // WhatsApp
             'ALQUIMIA_WHATSAPP_ENABLED' => 0,
             'ALQUIMIA_WHATSAPP_NUMBER' => '',
@@ -412,6 +450,59 @@ class AlquimiaUxBooster extends Module
                         'desc' => $this->l('Botão flutuante que rola até o botão de compra'),
                         'is_bool' => true,
                         'values' => $switchValues,
+                        'tab' => 'carrinho',
+                    ],
+                    [
+                        'type' => 'html',
+                        'name' => 'html_loading_header',
+                        'html_content' => '<h4 style="color:#2196f3;margin:20px 0 10px;border-bottom:1px solid #ddd;padding-bottom:5px;">Popup de Carregamento</h4>',
+                        'tab' => 'carrinho',
+                    ],
+                    [
+                        'type' => 'switch',
+                        'label' => $this->l('Popup de carregamento'),
+                        'name' => 'ALQUIMIA_LOADING_POPUP_ENABLED',
+                        'desc' => $this->l('Exibe animação de carregamento ao clicar em Adicionar/Comprar'),
+                        'is_bool' => true,
+                        'values' => $switchValues,
+                        'tab' => 'carrinho',
+                    ],
+                    [
+                        'type' => 'text',
+                        'label' => $this->l('Texto do carregamento'),
+                        'name' => 'ALQUIMIA_LOADING_TEXT',
+                        'desc' => $this->l('Ex: Processando..., Adicionando ao carrinho...'),
+                        'tab' => 'carrinho',
+                    ],
+                    [
+                        'type' => 'color',
+                        'label' => $this->l('Cor do spinner'),
+                        'name' => 'ALQUIMIA_LOADING_SPINNER_COLOR',
+                        'tab' => 'carrinho',
+                    ],
+                    [
+                        'type' => 'html',
+                        'name' => 'html_visual_header',
+                        'html_content' => '<h4 style="color:#9c27b0;margin:20px 0 10px;border-bottom:1px solid #ddd;padding-bottom:5px;">Personalização Visual</h4>',
+                        'tab' => 'carrinho',
+                    ],
+                    [
+                        'type' => 'color',
+                        'label' => $this->l('Cor primária do módulo'),
+                        'name' => 'ALQUIMIA_PRIMARY_COLOR',
+                        'desc' => $this->l('Cor principal usada em elementos do módulo'),
+                        'tab' => 'carrinho',
+                    ],
+                    [
+                        'type' => 'color',
+                        'label' => $this->l('Cor do botão "Comprar Agora"'),
+                        'name' => 'ALQUIMIA_BUY_NOW_BG_COLOR',
+                        'tab' => 'carrinho',
+                    ],
+                    [
+                        'type' => 'color',
+                        'label' => $this->l('Cor do texto "Comprar Agora"'),
+                        'name' => 'ALQUIMIA_BUY_NOW_TEXT_COLOR',
                         'tab' => 'carrinho',
                     ],
 
@@ -719,6 +810,29 @@ class AlquimiaUxBooster extends Module
                         'class' => 'fixed-width-sm',
                         'tab' => 'prova_social',
                     ],
+                    [
+                        'type' => 'html',
+                        'name' => 'html_purchase_header',
+                        'html_content' => '<h4 style="color:#28a745;margin:20px 0 10px;border-bottom:1px solid #ddd;padding-bottom:5px;">Notificações de Compra</h4>',
+                        'tab' => 'prova_social',
+                    ],
+                    [
+                        'type' => 'switch',
+                        'label' => $this->l('Notificações de compra'),
+                        'name' => 'ALQUIMIA_PURCHASE_NOTIF_ENABLED',
+                        'desc' => $this->l('Exibe "João de SP acabou de comprar há 3 min"'),
+                        'is_bool' => true,
+                        'values' => $switchValues,
+                        'tab' => 'prova_social',
+                    ],
+                    [
+                        'type' => 'text',
+                        'label' => $this->l('Intervalo entre notificações (seg)'),
+                        'name' => 'ALQUIMIA_PURCHASE_NOTIF_INTERVAL',
+                        'desc' => $this->l('Tempo entre cada notificação de compra'),
+                        'class' => 'fixed-width-sm',
+                        'tab' => 'prova_social',
+                    ],
 
                     // ==========================================
                     // INCENTIVOS
@@ -777,13 +891,23 @@ class AlquimiaUxBooster extends Module
                         'type' => 'text',
                         'label' => $this->l('Código do cupom'),
                         'name' => 'ALQUIMIA_COUPON_CODE',
+                        'desc' => $this->l('Código exato do cupom cadastrado no PrestaShop'),
+                        'tab' => 'incentivos',
+                    ],
+                    [
+                        'type' => 'text',
+                        'label' => $this->l('Porcentagem de desconto do cupom'),
+                        'name' => 'ALQUIMIA_COUPON_PERCENT',
+                        'desc' => $this->l('Porcentagem de desconto que o cupom oferece (ex: 10)'),
+                        'class' => 'fixed-width-sm',
+                        'suffix' => '%',
                         'tab' => 'incentivos',
                     ],
                     [
                         'type' => 'text',
                         'label' => $this->l('Texto do cupom'),
                         'name' => 'ALQUIMIA_COUPON_TEXT',
-                        'desc' => $this->l('Use {code} para o código'),
+                        'desc' => $this->l('Use {code} para o código e {percent} para a porcentagem'),
                         'tab' => 'incentivos',
                     ],
 
@@ -871,9 +995,18 @@ class AlquimiaUxBooster extends Module
                         'type' => 'switch',
                         'label' => $this->l('Preço âncora'),
                         'name' => 'ALQUIMIA_ANCHOR_PRICE_ENABLED',
-                        'desc' => $this->l('Destaca o preço antigo riscado'),
+                        'desc' => $this->l('Exibe um preço fictício mais alto riscado acima do preço real (cria sensação de desconto)'),
                         'is_bool' => true,
                         'values' => $switchValues,
+                        'tab' => 'valor',
+                    ],
+                    [
+                        'type' => 'text',
+                        'label' => $this->l('Porcentagem do preço âncora'),
+                        'name' => 'ALQUIMIA_ANCHOR_PRICE_PERCENT',
+                        'desc' => $this->l('Quanto % acima do preço atual será o preço âncora (ex: 60 = preço atual + 60%)'),
+                        'class' => 'fixed-width-sm',
+                        'suffix' => '%',
                         'tab' => 'valor',
                     ],
                     [
@@ -915,6 +1048,44 @@ class AlquimiaUxBooster extends Module
                         'name' => 'ALQUIMIA_BEST_VALUE_BADGE',
                         'is_bool' => true,
                         'values' => $switchValues,
+                        'tab' => 'valor',
+                    ],
+                    [
+                        'type' => 'html',
+                        'name' => 'html_delivery_header',
+                        'html_content' => '<h4 style="color:#2196f3;margin:20px 0 10px;border-bottom:1px solid #ddd;padding-bottom:5px;">Selos de Entrega</h4>',
+                        'tab' => 'valor',
+                    ],
+                    [
+                        'type' => 'switch',
+                        'label' => $this->l('Selo de prazo de entrega'),
+                        'name' => 'ALQUIMIA_DELIVERY_BADGE_ENABLED',
+                        'desc' => $this->l('Exibe prazo estimado de entrega'),
+                        'is_bool' => true,
+                        'values' => $switchValues,
+                        'tab' => 'valor',
+                    ],
+                    [
+                        'type' => 'text',
+                        'label' => $this->l('Texto do prazo'),
+                        'name' => 'ALQUIMIA_DELIVERY_TEXT',
+                        'desc' => $this->l('Ex: Entrega Estimada: 2 a 4 dias úteis'),
+                        'tab' => 'valor',
+                    ],
+                    [
+                        'type' => 'switch',
+                        'label' => $this->l('Selo de local de envio'),
+                        'name' => 'ALQUIMIA_SHIPPING_FROM_ENABLED',
+                        'desc' => $this->l('Exibe de onde o produto é enviado'),
+                        'is_bool' => true,
+                        'values' => $switchValues,
+                        'tab' => 'valor',
+                    ],
+                    [
+                        'type' => 'text',
+                        'label' => $this->l('Texto do local'),
+                        'name' => 'ALQUIMIA_SHIPPING_FROM_TEXT',
+                        'desc' => $this->l('Ex: Enviamos de São Paulo - SP'),
                         'tab' => 'valor',
                     ],
 
@@ -1024,6 +1195,16 @@ class AlquimiaUxBooster extends Module
                 'duplicateBtn' => (bool) Configuration::get('ALQUIMIA_DUPLICATE_BTN'),
                 'scrollToBuy' => (bool) Configuration::get('ALQUIMIA_SCROLL_TO_BUY'),
                 
+                // Popup de Carregamento
+                'loadingPopupEnabled' => (bool) Configuration::get('ALQUIMIA_LOADING_POPUP_ENABLED'),
+                'loadingText' => Configuration::get('ALQUIMIA_LOADING_TEXT'),
+                'loadingSpinnerColor' => Configuration::get('ALQUIMIA_LOADING_SPINNER_COLOR'),
+                
+                // Personalização Visual
+                'primaryColor' => Configuration::get('ALQUIMIA_PRIMARY_COLOR'),
+                'buyNowBgColor' => Configuration::get('ALQUIMIA_BUY_NOW_BG_COLOR'),
+                'buyNowTextColor' => Configuration::get('ALQUIMIA_BUY_NOW_TEXT_COLOR'),
+                
                 // Urgência
                 'timerEnabled' => (bool) Configuration::get('ALQUIMIA_TIMER_ENABLED'),
                 'timerMinutes' => (int) Configuration::get('ALQUIMIA_TIMER_MINUTES'),
@@ -1061,6 +1242,8 @@ class AlquimiaUxBooster extends Module
                 'fakeReviewsNames' => Configuration::get('ALQUIMIA_FAKE_REVIEWS_NAMES'),
                 'fakeReviewsCities' => Configuration::get('ALQUIMIA_FAKE_REVIEWS_CITIES'),
                 'fakeReviewsInterval' => (int) Configuration::get('ALQUIMIA_FAKE_REVIEWS_INTERVAL'),
+                'purchaseNotifEnabled' => (bool) Configuration::get('ALQUIMIA_PURCHASE_NOTIF_ENABLED'),
+                'purchaseNotifInterval' => (int) Configuration::get('ALQUIMIA_PURCHASE_NOTIF_INTERVAL'),
                 
                 // Incentivos
                 'discountTimerEnabled' => (bool) Configuration::get('ALQUIMIA_DISCOUNT_TIMER_ENABLED'),
@@ -1069,6 +1252,7 @@ class AlquimiaUxBooster extends Module
                 'discountText' => Configuration::get('ALQUIMIA_DISCOUNT_TEXT'),
                 'couponDisplayEnabled' => (bool) Configuration::get('ALQUIMIA_COUPON_DISPLAY_ENABLED'),
                 'couponCode' => Configuration::get('ALQUIMIA_COUPON_CODE'),
+                'couponPercent' => (int) Configuration::get('ALQUIMIA_COUPON_PERCENT'),
                 'couponText' => Configuration::get('ALQUIMIA_COUPON_TEXT'),
                 
                 // Confiança
@@ -1082,11 +1266,18 @@ class AlquimiaUxBooster extends Module
                 
                 // Valor Percebido
                 'anchorPriceEnabled' => (bool) Configuration::get('ALQUIMIA_ANCHOR_PRICE_ENABLED'),
+                'anchorPricePercent' => (int) Configuration::get('ALQUIMIA_ANCHOR_PRICE_PERCENT'),
                 'showSavings' => (bool) Configuration::get('ALQUIMIA_SHOW_SAVINGS'),
                 'costPerUseEnabled' => (bool) Configuration::get('ALQUIMIA_COST_PER_USE_ENABLED'),
                 'costPerUseUnit' => Configuration::get('ALQUIMIA_COST_PER_USE_UNIT'),
                 'costPerUseAmount' => (int) Configuration::get('ALQUIMIA_COST_PER_USE_AMOUNT'),
                 'bestValueBadge' => (bool) Configuration::get('ALQUIMIA_BEST_VALUE_BADGE'),
+                
+                // Selos de Entrega
+                'deliveryBadgeEnabled' => (bool) Configuration::get('ALQUIMIA_DELIVERY_BADGE_ENABLED'),
+                'deliveryText' => Configuration::get('ALQUIMIA_DELIVERY_TEXT'),
+                'shippingFromEnabled' => (bool) Configuration::get('ALQUIMIA_SHIPPING_FROM_ENABLED'),
+                'shippingFromText' => Configuration::get('ALQUIMIA_SHIPPING_FROM_TEXT'),
                 
                 // WhatsApp
                 'whatsappEnabled' => (bool) Configuration::get('ALQUIMIA_WHATSAPP_ENABLED'),
@@ -1118,6 +1309,9 @@ class AlquimiaUxBooster extends Module
                     'copyCoupon' => $this->l('Copiar cupom'),
                     'copied' => $this->l('Copiado!'),
                     'whatsappHelp' => $this->l('Dúvidas? Fale conosco'),
+                    'justBought' => $this->l('acabou de comprar'),
+                    'minutesAgo' => $this->l('há {min} min'),
+                    'off' => $this->l('OFF'),
                 ],
             ],
         ]);
