@@ -1,0 +1,1025 @@
+/**
+ * Alquimia UX Booster - Estilos CSS v2.0
+ * 
+ * Módulo completo de otimização de UX para páginas de produto
+ * Compatível com tema Grano1 e outros temas Prestashop 1.7
+ * 
+ * @author Alquimia Dev
+ * @version 2.0.0
+ */
+
+/* ============================================
+   FEEDBACK DO BOTÃO
+   ============================================ */
+
+/* Spinner de carregamento */
+.alquimia-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: alquimia-spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 5px;
+}
+
+@keyframes alquimia-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Estado de processamento */
+.alquimia-processing {
+    position: relative;
+    cursor: wait !important;
+}
+
+/* Estado de sucesso */
+.alquimia-success {
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.alquimia-checkmark {
+    display: inline-block;
+    animation: alquimia-pop 0.3s ease;
+}
+
+@keyframes alquimia-pop {
+    0% {
+        transform: scale(0);
+    }
+    50% {
+        transform: scale(1.3);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* ============================================
+   TIMER DE URGÊNCIA
+   ============================================ */
+
+.alquimia-timer {
+    margin-top: 15px;
+    padding: 12px 15px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    animation: alquimia-pulse 2s ease-in-out infinite;
+}
+
+@keyframes alquimia-pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.85;
+    }
+}
+
+.alquimia-timer-text {
+    display: inline-block;
+}
+
+.alquimia-timer-countdown {
+    font-weight: 700;
+    font-size: 16px;
+    font-family: 'Courier New', Courier, monospace;
+    letter-spacing: 1px;
+}
+
+/* Estilo: Badge (compacto) */
+.alquimia-timer-badge {
+    display: inline-flex;
+    width: auto;
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 13px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.alquimia-timer-badge .alquimia-timer-countdown {
+    font-size: 14px;
+}
+
+/* Estilo: Barra (largura total) */
+.alquimia-timer-bar {
+    width: 100%;
+    border-radius: 4px;
+    justify-content: space-between;
+    padding: 10px 20px;
+    border-left: 4px solid currentColor;
+}
+
+/* Estilo: Texto simples */
+.alquimia-timer-text-style,
+.alquimia-timer-text {
+    background: transparent !important;
+    padding: 10px 0;
+    font-size: 14px;
+}
+
+/* ============================================
+   CONTADOR DE VISUALIZAÇÕES (PROVA SOCIAL)
+   ============================================ */
+
+.alquimia-viewers {
+    margin-top: 12px;
+    padding: 10px 15px;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #495057;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid #e9ecef;
+    animation: alquimia-fade-in 0.5s ease;
+}
+
+@keyframes alquimia-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alquimia-viewers strong {
+    color: #28a745;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+/* Animação quando o número muda */
+.alquimia-viewers-updating strong {
+    animation: alquimia-number-change 0.3s ease;
+}
+
+@keyframes alquimia-number-change {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.2);
+        color: #20c997;
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* ============================================
+   BLOQUEIO DO MODAL (FALLBACK CSS)
+   ============================================ */
+
+/* Esconde o modal do carrinho caso o JS falhe */
+#blockcart-modal,
+.blockcart-modal {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    z-index: -9999 !important;
+}
+
+/* Remove backdrop do modal do carrinho quando for do blockcart */
+body.modal-open #blockcart-modal ~ .modal-backdrop {
+    display: none !important;
+}
+
+/* ============================================
+   RESPONSIVIDADE
+   ============================================ */
+
+@media (max-width: 768px) {
+    .alquimia-timer {
+        flex-direction: column;
+        gap: 5px;
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    .alquimia-timer-badge {
+        flex-direction: row;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .alquimia-timer-countdown {
+        font-size: 15px;
+    }
+
+    .alquimia-viewers {
+        font-size: 12px;
+        padding: 8px 12px;
+    }
+
+    .alquimia-viewers strong {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .alquimia-timer {
+        margin-top: 10px;
+        padding: 8px;
+        font-size: 12px;
+    }
+
+    .alquimia-timer-countdown {
+        font-size: 14px;
+    }
+
+    .alquimia-viewers {
+        font-size: 11px;
+        padding: 6px 10px;
+    }
+}
+
+/* ============================================
+   COMPATIBILIDADE COM TEMA GRANO
+   ============================================ */
+
+/* Garante que os elementos fiquem bem posicionados no Grano */
+.product-add-to-cart + .alquimia-timer,
+.add-to-cart-or-refresh + .alquimia-timer,
+.product-actions + .alquimia-timer {
+    margin-top: 15px;
+}
+
+/* Ajustes para o tema Grano */
+.pos-product-detail .alquimia-timer,
+.product-detail .alquimia-timer {
+    max-width: 100%;
+}
+
+.pos-product-detail .alquimia-viewers,
+.product-detail .alquimia-viewers {
+    max-width: 100%;
+}
+
+/* Garante que o botão mantenha estilo durante transições */
+.product-add-to-cart .add-to-cart.alquimia-processing,
+.add-to-cart-or-refresh .add-to-cart.alquimia-processing {
+    min-width: 150px;
+}
+
+/* ============================================
+   DARK MODE (se o tema suportar)
+   ============================================ */
+
+@media (prefers-color-scheme: dark) {
+    .alquimia-viewers {
+        background-color: #2d3748;
+        border-color: #4a5568;
+        color: #e2e8f0;
+    }
+
+    .alquimia-viewers strong {
+        color: #68d391;
+    }
+}
+
+/* ============================================
+   ACESSIBILIDADE
+   ============================================ */
+
+/* Reduz animações para usuários que preferem */
+@media (prefers-reduced-motion: reduce) {
+    .alquimia-spinner {
+        animation: none;
+    }
+
+    .alquimia-timer {
+        animation: none;
+    }
+
+    .alquimia-checkmark {
+        animation: none;
+    }
+
+    .alquimia-viewers {
+        animation: none;
+    }
+}
+
+/* Focus visible para acessibilidade */
+.add-to-cart:focus-visible {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
+}
+
+/* ============================================
+   PROVA SOCIAL EXPANDIDA
+   ============================================ */
+
+.alquimia-social-proof {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.alquimia-stat {
+    padding: 8px 12px;
+    background-color: #f8f9fa;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #495057;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.alquimia-stat-icon {
+    font-size: 16px;
+}
+
+.alquimia-stat strong {
+    color: #28a745;
+    font-weight: 700;
+}
+
+/* ============================================
+   NOTIFICAÇÕES (AVALIAÇÕES FAKE)
+   ============================================ */
+
+.alquimia-notification {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 9999;
+    max-width: 350px;
+    transform: translateX(-120%);
+    transition: transform 0.3s ease;
+    border-left: 4px solid #ffc107;
+}
+
+.alquimia-notification-show {
+    transform: translateX(0);
+}
+
+.alquimia-notification-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.alquimia-notification-icon {
+    font-size: 18px;
+}
+
+.alquimia-notification-text {
+    font-size: 13px;
+    color: #333;
+    line-height: 1.4;
+}
+
+.alquimia-notification-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #999;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+}
+
+.alquimia-notification-close:hover {
+    color: #333;
+}
+
+/* ============================================
+   URGÊNCIA EXPANDIDA
+   ============================================ */
+
+.alquimia-stock-alert {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+    color: #856404;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    border: 1px solid #ffc107;
+    animation: alquimia-pulse 2s ease-in-out infinite;
+}
+
+.alquimia-urgency-bar {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.alquimia-sales-count {
+    padding: 8px 12px;
+    background-color: #e8f5e9;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #2e7d32;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #c8e6c9;
+}
+
+/* ============================================
+   BADGES
+   ============================================ */
+
+.alquimia-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.alquimia-badge-bestseller {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    color: #000;
+}
+
+.alquimia-badge-value {
+    background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
+    color: #fff;
+}
+
+/* ============================================
+   INCENTIVOS (DESCONTO & CUPOM)
+   ============================================ */
+
+.alquimia-discount-timer {
+    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 12px;
+    text-align: center;
+    animation: alquimia-pulse 2s ease-in-out infinite;
+}
+
+.alquimia-coupon {
+    background: #fff3e0;
+    border: 2px dashed #ff9800;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.alquimia-coupon-text {
+    font-size: 14px;
+    color: #e65100;
+}
+
+.alquimia-coupon-code {
+    background: #ff9800;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-family: monospace;
+}
+
+.alquimia-coupon-copy {
+    background: #ff9800;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.alquimia-coupon-copy:hover {
+    background: #f57c00;
+}
+
+.alquimia-coupon-copy.alquimia-copied {
+    background: #4caf50;
+}
+
+/* ============================================
+   BARRA DE CONFIANÇA
+   ============================================ */
+
+.alquimia-trust-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 15px;
+    padding: 12px;
+    background: #f5f5f5;
+    border-radius: 8px;
+    justify-content: center;
+}
+
+.alquimia-trust-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #555;
+    white-space: nowrap;
+}
+
+.alquimia-trust-icon {
+    font-size: 16px;
+}
+
+.alquimia-company {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #666;
+    text-align: center;
+}
+
+.alquimia-company strong {
+    color: #333;
+}
+
+/* ============================================
+   VALOR PERCEBIDO
+   ============================================ */
+
+.alquimia-savings {
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.alquimia-savings strong {
+    font-size: 16px;
+}
+
+.alquimia-cost-per-use {
+    background: #e3f2fd;
+    color: #1565c0;
+    padding: 10px 15px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ============================================
+   STICKY ADD TO CART
+   ============================================ */
+
+.alquimia-sticky-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+    padding: 12px 20px;
+    z-index: 9998;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+}
+
+.alquimia-sticky-bar.alquimia-sticky-show {
+    transform: translateY(0);
+}
+
+.alquimia-sticky-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.alquimia-sticky-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.alquimia-sticky-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 300px;
+}
+
+.alquimia-sticky-price {
+    font-size: 18px;
+    font-weight: 700;
+    color: #e74c3c;
+}
+
+.alquimia-sticky-btn {
+    background: #2196f3;
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+}
+
+.alquimia-sticky-btn:hover {
+    background: #1976d2;
+}
+
+/* ============================================
+   BOTÃO COMPRAR AGORA
+   ============================================ */
+
+.alquimia-buy-now-btn {
+    background: linear-gradient(135deg, #ff5722 0%, #e64a19 100%);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 10px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.alquimia-buy-now-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 87, 34, 0.4);
+}
+
+/* ============================================
+   BOTÃO WHATSAPP
+   ============================================ */
+
+.alquimia-whatsapp-btn {
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    background: #25d366;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4);
+    z-index: 9997;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.alquimia-whatsapp-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(37, 211, 102, 0.5);
+    color: #fff;
+    text-decoration: none;
+}
+
+.alquimia-whatsapp-icon {
+    display: flex;
+    align-items: center;
+}
+
+/* ============================================
+   SCROLL TO BUY
+   ============================================ */
+
+.alquimia-scroll-to-buy {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #2196f3;
+    color: #fff;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 50px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(33, 150, 243, 0.4);
+    z-index: 9996;
+    transition: transform 0.2s;
+}
+
+.alquimia-scroll-to-buy:hover {
+    transform: translateY(-3px);
+}
+
+/* ============================================
+   MINI CARRINHO LATERAL
+   ============================================ */
+
+.alquimia-mini-cart {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 99999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.alquimia-mini-cart.alquimia-mini-cart-open {
+    pointer-events: auto;
+    opacity: 1;
+}
+
+.alquimia-mini-cart-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.alquimia-mini-cart-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 350px;
+    max-width: 90vw;
+    height: 100%;
+    background: #fff;
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+}
+
+.alquimia-mini-cart-open .alquimia-mini-cart-panel {
+    transform: translateX(0);
+}
+
+.alquimia-mini-cart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.alquimia-mini-cart-header h3 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.alquimia-mini-cart-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #999;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.alquimia-mini-cart-content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.alquimia-mini-cart-success {
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.alquimia-mini-cart-footer {
+    padding: 15px 20px;
+    border-top: 1px solid #eee;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.alquimia-mini-cart-view,
+.alquimia-mini-cart-checkout {
+    display: block;
+    padding: 12px;
+    text-align: center;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.alquimia-mini-cart-view {
+    background: #f5f5f5;
+    color: #333;
+}
+
+.alquimia-mini-cart-view:hover {
+    background: #e0e0e0;
+    color: #333;
+    text-decoration: none;
+}
+
+.alquimia-mini-cart-checkout {
+    background: #4caf50;
+    color: #fff;
+}
+
+.alquimia-mini-cart-checkout:hover {
+    background: #43a047;
+    color: #fff;
+    text-decoration: none;
+}
+
+/* ============================================
+   ANIMAÇÃO DO BOTÃO
+   ============================================ */
+
+.alquimia-btn-pulse {
+    animation: alquimia-btn-pulse-anim 0.3s ease;
+}
+
+@keyframes alquimia-btn-pulse-anim {
+    0% { transform: scale(1); }
+    50% { transform: scale(0.95); }
+    100% { transform: scale(1); }
+}
+
+/* ============================================
+   RESPONSIVIDADE EXPANDIDA
+   ============================================ */
+
+@media (max-width: 768px) {
+    .alquimia-notification {
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        max-width: none;
+    }
+
+    .alquimia-sticky-content {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .alquimia-sticky-info {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .alquimia-sticky-btn {
+        width: 100%;
+    }
+
+    .alquimia-buy-now-btn {
+        margin-left: 0;
+        margin-top: 10px;
+        width: 100%;
+    }
+
+    .alquimia-whatsapp-btn {
+        bottom: 70px;
+        right: 10px;
+        padding: 10px 16px;
+    }
+
+    .alquimia-whatsapp-text {
+        display: none;
+    }
+
+    .alquimia-scroll-to-buy {
+        bottom: 10px;
+        right: 10px;
+    }
+
+    .alquimia-trust-bar {
+        gap: 8px;
+    }
+
+    .alquimia-trust-badge {
+        font-size: 11px;
+    }
+
+    .alquimia-coupon {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .alquimia-coupon-copy {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .alquimia-social-proof {
+        gap: 6px;
+    }
+
+    .alquimia-stat {
+        font-size: 12px;
+        padding: 6px 10px;
+    }
+
+    .alquimia-badge {
+        font-size: 10px;
+        padding: 3px 8px;
+    }
+
+    .alquimia-savings,
+    .alquimia-cost-per-use {
+        font-size: 12px;
+        padding: 8px 12px;
+    }
+}
+
+/* ============================================
+   COMPATIBILIDADE TEMA GRANO EXPANDIDA
+   ============================================ */
+
+/* Garante z-index correto no Grano */
+.pos-product-detail .alquimia-sticky-bar,
+.product-detail .alquimia-sticky-bar {
+    z-index: 9998;
+}
+
+.pos-product-detail .alquimia-whatsapp-btn,
+.product-detail .alquimia-whatsapp-btn {
+    z-index: 9997;
+}
+
+/* Ajusta espaçamento no Grano */
+.pos-product-detail .alquimia-social-proof,
+.product-detail .alquimia-social-proof {
+    margin-top: 15px;
+}
+
+.pos-product-detail .alquimia-trust-bar,
+.product-detail .alquimia-trust-bar {
+    margin-top: 15px;
+}
+
+/* Garante que badges não quebrem layout */
+.pos-product-detail .alquimia-badge,
+.product-detail .alquimia-badge {
+    display: inline-flex;
+    align-items: center;
+}
